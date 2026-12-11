@@ -1,20 +1,37 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+const char *image[] = {
+    "+-----------+",
+    "|           |",
+    "|           O",
+    "|          / \\",
+    "|          / \\",
+    "|"
+};
+
 struct HangmanWord
 {
     char *secret;
     char *guessed;
 };
 
-int strlen(char *wort) {
+void paint(const char **image, int n)
+{
+    for (int i = 0; i < n; i++)
+    {
+        printf("%s\n", image[i]);
+    }
+}
+
+int strlen(const char *wort) {
     int sz = 0;
     for (; wort[sz] != '\0'; sz++)
         ;
     return sz;
 }
 
-int check(struct HangmanWord *hw)
+int check(const struct HangmanWord *hw)
 {
     for (int i = 0; i < strlen(hw->secret); i++)
     {
@@ -22,24 +39,24 @@ int check(struct HangmanWord *hw)
             return 0;
     }
     return 1;
-}
+};
 
-void dump(char *wort) {
+void dump(const char *wort) {
     for (int i = 0; wort[i] != '\0'; i++) {
         printf("%c ", wort[i]);
     }
     printf("\n");
 }
 
-int is_upper(char c) {
+int is_upper(const char c) {
     return c >= 'A' && c <= 'Z';
 }
 
-int is_lower(char c) {
+int is_lower(const char c) {
     return c >= 'a' && c <= 'z';
 }
 
-char normalize(char c) {
+char normalize(const char c) {
     if (!is_upper(c) && !is_lower(c)) // !(is_upper(c) || is_lower(c)) -> De Morgan
         return -1;
     if (is_upper(c))
@@ -48,7 +65,7 @@ char normalize(char c) {
         return c;
 }
 
-int reveal(struct HangmanWord *hw, char c) {
+int reveal(const struct HangmanWord *hw, const char c) {
     if (strlen(hw->secret) == 0 || strlen(hw->secret) != strlen(hw->guessed))
         return -1;
     int hits = 0;
@@ -61,7 +78,7 @@ int reveal(struct HangmanWord *hw, char c) {
     return hits;
 }
 
-char* init(int sz, char c) {
+char* init(int sz, const char c) {
     char *wort = malloc(sizeof(char)*sz + 1);
     for (int i = 0; i < sz; i++) {
         wort[i] = c;
@@ -92,8 +109,8 @@ int main()
     for (int i = 0; i <= trials || !check(&hw);)
     {
         dump(hw.guessed);
-
         i += reveal(&hw, ask()) == 0;
+        paint(image, i);
     }
 
     /*reveal(wort1, wort2, 'X');
